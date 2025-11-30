@@ -1,5 +1,5 @@
 class ChildModel {
   int id;
   String name;
-  ChildModel({this.id, this.name});
+  ChildModel({required this.id, required this.name});
 }

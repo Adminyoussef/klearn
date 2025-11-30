@@ -6,5 +6,5 @@ class Question {
   }
 
   Answer answer;
-  Question({this.answer});
+  Question({required this.answer});
 }

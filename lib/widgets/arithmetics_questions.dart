@@ -1,36 +1,43 @@
 import 'package:flutter/widgets.dart';
-import 'package:get/instance_manager.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:klearn/model/app_state.dart';
 import 'package:klearn/model/arithmetic_answer.dart';
 import 'package:flutter/material.dart';
 import 'package:klearn/model/arithmetic_question.dart';
 import 'package:klearn/model/arithmetic_test_settings.dart';
 import 'package:klearn/model/test_model.dart';
+import 'package:klearn/model/test_settings.dart';
 import 'package:klearn/screens/arithmetics_summary_page.dart';
+import 'package:klearn/utils/localization.dart';
 import 'package:klearn/utils/responsive.dart';
 // import 'package:klearn/widgets/count_down_timer.dart';
 import 'package:klearn/widgets/number_button.dart';
 
-class ArithmeticsQuestions extends StatefulWidget {
-  final ArithmeticTestSettings settings;
+class ArithmeticsQuestions extends ConsumerStatefulWidget {
+  final ArithmeticTestSettings? settings;
   ArithmeticsQuestions({this.settings});
   @override
   _ArithmeticsQuestionsState createState() =>
       _ArithmeticsQuestionsState(settings: settings);
 }
 
-class _ArithmeticsQuestionsState extends State<ArithmeticsQuestions> {
-  final ArithmeticTestSettings settings;
-  TestModel _testModel;
-  ArithmeticQuestion _currentQuestion;
-  ArithmeticAnswer _currentAnswer;
+class _ArithmeticsQuestionsState extends ConsumerState<ArithmeticsQuestions> {
+  final ArithmeticTestSettings? settings;
+  late TestModel _testModel;
+  ArithmeticQuestion? _currentQuestion;
+  late ArithmeticAnswer _currentAnswer;
   _ArithmeticsQuestionsState({this.settings}) {
-    _testModel = TestModel(id: 1, settings: settings);
-    _currentQuestion = _testModel.getNextQuestion();
+    if (settings != null) {
+      _testModel = TestModel(id: 1, settings: settings as TestSettings);
+      _currentQuestion = _testModel.getNextQuestion() as ArithmeticQuestion?;
+    } else {
+      throw Exception('Settings cannot be null');
+    }
     _currentAnswer = ArithmeticAnswer(answer: 0);
   }
 
   Widget _buildButtonColumn(
-      Color color, IconData icon, String label, Function onTap) {
+      Color color, IconData icon, String label, VoidCallback onTap) {
     return InkWell(
       onTap: onTap,
       child: Padding(
@@ -57,7 +64,8 @@ class _ArithmeticsQuestionsState extends State<ArithmeticsQuestions> {
     );
   }
 
-  void updateAnswer({String text}) {
+  void updateAnswer({String? text}) {
+    if (text == null) return;
     int newAnswer = _currentAnswer.answer;
     switch (text) {
       case '<':
@@ -80,10 +88,10 @@ class _ArithmeticsQuestionsState extends State<ArithmeticsQuestions> {
     final question = _testModel.getNextQuestion();
     if (question != null)
       setState(() {
-        _currentQuestion = question;
+        _currentQuestion = question as ArithmeticQuestion?;
         _currentAnswer =
             (_testModel.summary.length > _testModel.currentQuestion - 1)
-                ? _testModel.summary[_testModel.currentQuestion - 1].answer
+                ? _testModel.summary[_testModel.currentQuestion - 1].answer as ArithmeticAnswer
                 : ArithmeticAnswer(answer: 0);
       });
     else
@@ -102,43 +110,45 @@ class _ArithmeticsQuestionsState extends State<ArithmeticsQuestions> {
     final question = _testModel.getPreviousQuestion();
     if (question != null)
       setState(() {
-        _currentQuestion = question;
+        _currentQuestion = question as ArithmeticQuestion?;
         _currentAnswer =
-            _testModel.summary[_testModel.currentQuestion - 1].answer;
+            _testModel.summary[_testModel.currentQuestion - 1].answer as ArithmeticAnswer;
       });
   }
 
   @override
   Widget build(BuildContext context) {
+    final language = ref.watch(languageProvider);
+    final translator = ref.tr;
     var padding = Responsive.getValue(context, 16.0, 18.0, 32.0);
     var fontSize = Responsive.getValue(context, 18.0, 24.0, 32.0);
     Color color = Theme.of(context).primaryColor;
     Widget titleSection = Container(
       padding: EdgeInsets.only(bottom: padding),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  padding: const EdgeInsets.only(bottom: 8),
+      child: Directionality(
+        textDirection:
+            language == AppLanguage.arabic ? TextDirection.rtl : TextDirection.ltr,
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.only(bottom: 8),
                   child: Text(
-                    'Q: ${_testModel.currentQuestion}',
+                    '${translator(AppStrings.questionLabelShort)}: ${localizeDigitsFor(language, _testModel.currentQuestion.toString())}',
                     style: TextStyle(
                         fontSize: fontSize,
                         fontWeight: FontWeight.bold,
                         fontFamily: 'LemonMilk'),
                   ),
-                ),
-              ],
+                  ),
+                ],
+              ),
             ),
-          ),
-          Icon(
-            Icons.timelapse,
-            color: Colors.blueAccent[500],
-          ),
-        ],
+          ],
+        ),
       ),
     );
     Widget numberPad = Container(
@@ -152,17 +162,17 @@ class _ArithmeticsQuestionsState extends State<ArithmeticsQuestions> {
               NumcolButton(
                 color: color,
                 onPressed: () => {updateAnswer(text: '1')},
-                text: '1',
+                text: localizeDigitsFor(language, '1'),
               ),
               NumcolButton(
                 color: color,
                 onPressed: () => {updateAnswer(text: '2')},
-                text: '2',
+                text: localizeDigitsFor(language, '2'),
               ),
               NumcolButton(
                 color: color,
                 onPressed: () => {updateAnswer(text: '3')},
-                text: '3',
+                text: localizeDigitsFor(language, '3'),
               ),
             ],
           ),
@@ -172,17 +182,17 @@ class _ArithmeticsQuestionsState extends State<ArithmeticsQuestions> {
               NumcolButton(
                 color: color,
                 onPressed: () => {updateAnswer(text: '4')},
-                text: '4',
+                text: localizeDigitsFor(language, '4'),
               ),
               NumcolButton(
                 color: color,
                 onPressed: () => {updateAnswer(text: '5')},
-                text: '5',
+                text: localizeDigitsFor(language, '5'),
               ),
               NumcolButton(
                 color: color,
                 onPressed: () => {updateAnswer(text: '6')},
-                text: '6',
+                text: localizeDigitsFor(language, '6'),
               ),
             ],
           ),
@@ -192,17 +202,17 @@ class _ArithmeticsQuestionsState extends State<ArithmeticsQuestions> {
               NumcolButton(
                 color: color,
                 onPressed: () => {updateAnswer(text: '7')},
-                text: '7',
+                text: localizeDigitsFor(language, '7'),
               ),
               NumcolButton(
                 color: color,
                 onPressed: () => {updateAnswer(text: '8')},
-                text: '8',
+                text: localizeDigitsFor(language, '8'),
               ),
               NumcolButton(
                 color: color,
                 onPressed: () => {updateAnswer(text: '9')},
-                text: '9',
+                text: localizeDigitsFor(language, '9'),
               ),
             ],
           ),
@@ -217,7 +227,7 @@ class _ArithmeticsQuestionsState extends State<ArithmeticsQuestions> {
               NumcolButton(
                 color: color,
                 onPressed: () => {updateAnswer(text: '0')},
-                text: '0',
+                text: localizeDigitsFor(language, '0'),
               ),
               NumcolButton(
                 color: color,
@@ -227,40 +237,6 @@ class _ArithmeticsQuestionsState extends State<ArithmeticsQuestions> {
             ],
           )
         ]),
-      ),
-    );
-    Widget bottomSection = Container(
-      padding: EdgeInsets.only(top: padding),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          _buildButtonColumn(
-              color,
-              Icons.clear,
-              'CLEAR',
-              () => {
-                    setState(() {
-                      _currentAnswer = ArithmeticAnswer(answer: 0);
-                    })
-                  }),
-          _buildButtonColumn(
-              color,
-              Icons.check,
-              'CHECK',
-              () => {
-                    if (_currentQuestion.validateAnswer(_currentAnswer))
-                      {
-                        Scaffold.of(context)
-                            .showSnackBar(SnackBar(content: Text('Correct')))
-                      }
-                    else
-                      {
-                        Scaffold.of(context)
-                            .showSnackBar(SnackBar(content: Text('Wrong')))
-                      }
-                  }),
-          _buildButtonColumn(color, Icons.navigate_next, 'NEXT', goNext),
-        ],
       ),
     );
     Widget questionSection = Expanded(
@@ -291,6 +267,7 @@ class _ArithmeticsQuestionsState extends State<ArithmeticsQuestions> {
             settings: settings,
             question: _currentQuestion,
             answer: _currentAnswer,
+            language: language,
           ),
         ),
       ),
@@ -334,10 +311,12 @@ class _ArithmeticsQuestionsState extends State<ArithmeticsQuestions> {
 }
 
 class QuestionCard extends StatefulWidget {
-  final ArithmeticTestSettings settings;
-  final ArithmeticQuestion question;
-  final ArithmeticAnswer answer;
-  QuestionCard({Key key, this.settings, this.question, this.answer})
+  final ArithmeticTestSettings? settings;
+  final ArithmeticQuestion? question;
+  final ArithmeticAnswer? answer;
+  final AppLanguage language;
+  QuestionCard(
+      {Key? key, this.settings, this.question, this.answer, required this.language})
       : super(key: key);
   @override
   _QuestionCardState createState() => _QuestionCardState();
@@ -354,36 +333,60 @@ class _QuestionCardState extends State<QuestionCard> {
         color: Colors.blueAccent, fontSize: fontSize, fontFamily: 'RobotoMono');
 
     List<Widget> buildQuestion() {
-      final list = List<Widget>();
-      for (var i = 0; i < widget.question.numbers.length; i++) {
-        final num = widget.question.numbers[i];
+      if (widget.question == null || widget.settings == null || widget.answer == null) {
+        return [];
+      }
+      final list = <Widget>[];
+      for (var i = 0; i < widget.question!.numbers.length; i++) {
+        final num = widget.question!.numbers[i];
         var numStr = '$num';
-        if (numStr.length < widget.settings.maxDigits) {
+        if (numStr.length < widget.settings!.maxDigits) {
           //pad extra spaces in front of the number
-          var spaces = widget.settings.maxDigits - numStr.length;
+          var spaces = widget.settings!.maxDigits - numStr.length;
           for (var i = 0; i < spaces; i++) {
             numStr = ' ' + numStr;
           }
         }
-        if (widget.question.numbers.length == i + 1)
+        if (widget.question!.numbers.length == i + 1) {
+          final display = localizeDigitsFor(
+              widget.language,
+              ' ${ArithmeticQuestion.getOperationString(widget.question!.operation)} $numStr   ');
           list.add(Text(
-              ' ${ArithmeticQuestion.getOperationString(widget.question.operation)} $numStr   ',
-              style: style));
-        else
-          list.add(Text('   $numStr   ', style: style));
+            display,
+            style: style,
+            textDirection: widget.language == AppLanguage.arabic
+                ? TextDirection.rtl
+                : TextDirection.ltr,
+          ));
+        } else {
+          final display =
+              localizeDigitsFor(widget.language, '   $numStr   ');
+          list.add(Text(
+            display,
+            style: style,
+            textDirection: widget.language == AppLanguage.arabic
+                ? TextDirection.rtl
+                : TextDirection.ltr,
+          ));
+        }
       }
       var lineStr = '';
-      for (var i = 0; i < widget.settings.maxDigits + 6; i++) {
+      for (var i = 0; i < widget.settings!.maxDigits + 6; i++) {
         lineStr = '-' + lineStr;
       }
       list.add(Text(lineStr, style: style));
 
-      var numStr = widget.answer.answer != 0 ? '${widget.answer.answer}' : '';
-      var spaces = widget.settings.maxDigits - numStr.length;
+      var numStr = widget.answer!.answer != 0 ? '${widget.answer!.answer}' : '';
+      var spaces = widget.settings!.maxDigits - numStr.length;
       for (var i = 0; i < spaces; i++) {
         numStr = ' ' + numStr;
       }
-      list.add(Text('   $numStr   ', style: style));
+      list.add(Text(
+        localizeDigitsFor(widget.language, '   $numStr   '),
+        style: style,
+        textDirection:
+            widget.language == AppLanguage.arabic ? TextDirection.rtl : TextDirection.ltr,
+      ));
 
       list.add(Text(lineStr, style: style));
       return list;

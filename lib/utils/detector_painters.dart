@@ -4,23 +4,26 @@
 
 import 'dart:ui' as ui;
 
-import 'package:firebase_ml_vision/firebase_ml_vision.dart';
+import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'package:flutter/material.dart';
 
 enum Detector { barcode, face, label, cloudLabel, text, cloudText }
 
+// BarcodeDetectorPainter is not used and Barcode type is not available in google_mlkit_text_recognition
+// Uncomment and update if you add google_mlkit_barcode_scanning package
+/*
 class BarcodeDetectorPainter extends CustomPainter {
   BarcodeDetectorPainter(this.absoluteImageSize, this.barcodeLocations);
 
   final Size absoluteImageSize;
-  final List<Barcode> barcodeLocations;
+  final List<dynamic> barcodeLocations;
 
   @override
   void paint(Canvas canvas, Size size) {
     final double scaleX = size.width / absoluteImageSize.width;
     final double scaleY = size.height / absoluteImageSize.height;
 
-    Rect scaleRect(Barcode barcode) {
+    Rect scaleRect(dynamic barcode) {
       return Rect.fromLTRB(
         barcode.boundingBox.left * scaleX,
         barcode.boundingBox.top * scaleY,
@@ -33,7 +36,7 @@ class BarcodeDetectorPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.0;
 
-    for (Barcode barcode in barcodeLocations) {
+    for (var barcode in barcodeLocations) {
       paint.color = Colors.green;
       canvas.drawRect(scaleRect(barcode), paint);
     }
@@ -45,12 +48,16 @@ class BarcodeDetectorPainter extends CustomPainter {
         oldDelegate.barcodeLocations != barcodeLocations;
   }
 }
+*/
 
+// FaceDetectorPainter is not used and Face type is not available in google_mlkit_text_recognition
+// Uncomment and update if you add google_mlkit_face_detection package
+/*
 class FaceDetectorPainter extends CustomPainter {
   FaceDetectorPainter(this.absoluteImageSize, this.faces);
 
   final Size absoluteImageSize;
-  final List<Face> faces;
+  final List<dynamic> faces;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -62,7 +69,7 @@ class FaceDetectorPainter extends CustomPainter {
       ..strokeWidth = 2.0
       ..color = Colors.red;
 
-    for (Face face in faces) {
+    for (var face in faces) {
       canvas.drawRect(
         Rect.fromLTRB(
           face.boundingBox.left * scaleX,
@@ -81,12 +88,16 @@ class FaceDetectorPainter extends CustomPainter {
         oldDelegate.faces != faces;
   }
 }
+*/
 
+// LabelDetectorPainter is not used and ImageLabel type is not available in google_mlkit_text_recognition
+// Uncomment and update if you add google_mlkit_image_labeling package
+/*
 class LabelDetectorPainter extends CustomPainter {
   LabelDetectorPainter(this.absoluteImageSize, this.labels);
 
   final Size absoluteImageSize;
-  final List<ImageLabel> labels;
+  final List<dynamic> labels;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -98,7 +109,7 @@ class LabelDetectorPainter extends CustomPainter {
     );
 
     builder.pushStyle(ui.TextStyle(color: Colors.green));
-    for (ImageLabel label in labels) {
+    for (var label in labels) {
       builder.addText('Label: ${label.text}, '
           'Confidence: ${label.confidence.toStringAsFixed(2)}\n');
     }
@@ -119,20 +130,21 @@ class LabelDetectorPainter extends CustomPainter {
         oldDelegate.labels != labels;
   }
 }
+*/
 
 // Paints rectangles around all the text in the image.
 class TextDetectorPainter extends CustomPainter {
-  TextDetectorPainter(this.absoluteImageSize, this.visionText);
+  TextDetectorPainter(this.absoluteImageSize, this.recognizedText);
 
   final Size absoluteImageSize;
-  final VisionText visionText;
+  final RecognizedText recognizedText;
 
   @override
   void paint(Canvas canvas, Size size) {
     final double scaleX = size.width / absoluteImageSize.width;
     final double scaleY = size.height / absoluteImageSize.height;
 
-    Rect scaleRect(TextContainer container) {
+    Rect scaleRect(dynamic container) {
       return Rect.fromLTRB(
         container.boundingBox.left * scaleX,
         container.boundingBox.top * scaleY,
@@ -145,7 +157,7 @@ class TextDetectorPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.0;
 
-    for (TextBlock block in visionText.blocks) {
+    for (TextBlock block in recognizedText.blocks) {
       for (TextLine line in block.lines) {
         for (TextElement element in line.elements) {
           paint.color = Colors.green;
@@ -164,6 +176,6 @@ class TextDetectorPainter extends CustomPainter {
   @override
   bool shouldRepaint(TextDetectorPainter oldDelegate) {
     return oldDelegate.absoluteImageSize != absoluteImageSize ||
-        oldDelegate.visionText != visionText;
+        oldDelegate.recognizedText != recognizedText;
   }
 }

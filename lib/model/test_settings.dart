@@ -7,8 +7,8 @@ class TestSettings {
   int testLength; //in minutes
 
   TestSettings(
-      {this.testType,
-      this.numOfQuestions,
+      {required this.testType,
+      required this.numOfQuestions,
       this.isTimeBoxed = false,
       this.testLength = 0});
 }

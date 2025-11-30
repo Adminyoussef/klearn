@@ -11,30 +11,32 @@ import 'package:klearn/model/test_settings.dart';
 class TestModel {
   int id;
   TestSettings settings;
-  DateTime startTime;
-  int elapsedTime;
+  DateTime startTime = DateTime.now();
+  int elapsedTime = 0;
   bool testEnded = false;
-  List<Question> questions = List();
+  List<Question> questions = [];
   int currentQuestion = 0;
-  List<QuestionSummary> summary = List();
+  List<QuestionSummary> summary = [];
 
-  TestModel({this.id, this.settings}) {
+  TestModel({required this.id, required this.settings}) {
     if (settings.testType == TestType.ARITHMETICS) {
-      ArithmeticTestSettings _settings = settings;
-      if (settings.numOfQuestions > 0) {
-        for (var questionIdx = 0;
-            questionIdx < settings.numOfQuestions;
-            questionIdx++)
-          questions.add(ArithmeticQuestion.generateRandom(
-              operations: _settings.operations,
-              maxNumber: _settings.maxNumber > 0
-                  ? _settings.maxNumber
-                  : pow(10, _settings.maxDigits) - 1));
+      if (settings is ArithmeticTestSettings) {
+        ArithmeticTestSettings _settings = settings as ArithmeticTestSettings;
+        if (settings.numOfQuestions > 0) {
+          for (var questionIdx = 0;
+              questionIdx < settings.numOfQuestions;
+              questionIdx++)
+            questions.add(ArithmeticQuestion.generateRandom(
+                operations: _settings.operations,
+                maxNumber: _settings.maxNumber > 0
+                    ? _settings.maxNumber
+                    : (pow(10, _settings.maxDigits) - 1).toInt()));
+        }
       }
     }
   }
 
-  void addAnswerSummary({Answer answer, Duration duration = Duration.zero}) {
+  void addAnswerSummary({required Answer answer, Duration duration = Duration.zero}) {
     try {
       final _summary = summary[currentQuestion - 1];
       if (_summary != null) {
@@ -49,14 +51,14 @@ class TestModel {
     }
   }
 
-  Question getPreviousQuestion() {
+  Question? getPreviousQuestion() {
     if (currentQuestion > 0)
       return questions[--currentQuestion - 1];
     else
       return null;
   }
 
-  Question getNextQuestion() {
+  Question? getNextQuestion() {
     if (currentQuestion < settings.numOfQuestions)
       return questions[currentQuestion++];
     else

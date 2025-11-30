@@ -7,10 +7,10 @@ class ArithmeticTestSettings extends TestSettings {
   int maxNumber;
   List<ArithmeticOperation> operations;
   ArithmeticTestSettings(
-      {this.operations,
+      {required this.operations,
       this.maxDigits = 2,
       this.maxNumber = 0,
-      numOfQuestions,
+      required numOfQuestions,
       isTimeBoxed = false,
       testLength = 0})
       : super(

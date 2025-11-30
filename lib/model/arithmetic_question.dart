@@ -7,12 +7,13 @@ import 'package:klearn/model/question.dart';
 
 class ArithmeticQuestion extends Question {
   final Random _random = Random();
-  final List<int> numbers = new List();
-  ArithmeticOperation operation;
-  ArithmeticAnswer _answer;
+  final List<int> numbers = [];
+  late ArithmeticOperation operation;
+  late ArithmeticAnswer _answer;
 
-  ArithmeticQuestion({ArithmeticAnswer answer}) : super(answer: answer) {
+  ArithmeticQuestion({required ArithmeticAnswer answer}) : super(answer: answer) {
     this._answer = answer;
+    this.operation = ArithmeticOperation.ADDITION; // default, will be set in generateRandom
   }
 
   @override
@@ -51,13 +52,13 @@ class ArithmeticQuestion extends Question {
   }
 
   ArithmeticQuestion.generateRandom(
-      {ArithmeticOperation operation,
-      List<ArithmeticOperation> operations,
+      {ArithmeticOperation? operation,
+      List<ArithmeticOperation>? operations,
       int maxNumber = 20,
       int count = 2})
       : super(answer: ArithmeticAnswer(answer: 0)) {
     int curNum;
-    this._answer = answer;
+    this._answer = ArithmeticAnswer(answer: 0);
     if (operation != null)
       this.operation = operation;
     else if (operations == null) {

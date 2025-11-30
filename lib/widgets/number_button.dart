@@ -9,10 +9,10 @@ typedef NumcolButtonPressed();
 
 class NumcolButton extends StatelessWidget {
   NumcolButton(
-      {Key key,
-      @required this.color,
-      @required this.text,
-      @required this.onPressed})
+      {Key? key,
+      required this.color,
+      required this.text,
+      required this.onPressed})
       : super(key: key);
 
   final NumcolButtonPressed onPressed;
@@ -25,7 +25,7 @@ class NumcolButton extends StatelessWidget {
     var style = TextStyle(
         color: Colors.white, fontSize: fontSize, fontFamily: 'RobotoMono');
     var buttonColor = color;
-    var buttonDarkColor = Colors.grey[500];
+    var buttonDarkColor = Colors.grey[500]!;
     var borderColor = BorderSide(
       color: buttonColor,
       width: 3.0,

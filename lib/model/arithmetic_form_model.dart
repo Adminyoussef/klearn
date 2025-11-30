@@ -17,7 +17,7 @@ class ArithmeticFormModel {
   int quantity = 20;
 
   ArithmeticTestSettings toSettings() {
-    final List<ArithmeticOperation> operations = List();
+    final List<ArithmeticOperation> operations = [];
 
     if (addition) operations.add(ArithmeticOperation.ADDITION);
     if (substraction) operations.add(ArithmeticOperation.SUBSTRACTION);

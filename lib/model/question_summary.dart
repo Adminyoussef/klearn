@@ -5,5 +5,5 @@ class QuestionSummary {
   Question question;
   Answer answer;
   Duration duration;
-  QuestionSummary({this.question, this.answer, this.duration});
+  QuestionSummary({required this.question, required this.answer, required this.duration});
 }
